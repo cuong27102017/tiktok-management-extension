@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TikTok Shop Sync</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <img src="../icons/icon48.png" alt="Logo" class="logo" />
+          <div>
+            <h1 class="title">TikTok Shop Sync</h1>
+            <span id="versionBadge" class="version-badge">v1.0.0</span>
+          </div>
+        </div>
+        <button id="toggleSettingsBtn" class="icon-btn" title="Cấu hình API & Token" type="button">
+          ⚙ Cấu hình
+        </button>
+      </header>
+
+      <!-- Detected Screen Card -->
+      <section class="card screen-card">
+        <div class="screen-row">
+          <span class="label">Màn hình hiện tại</span>
+          <span id="screenBadge" class="badge badge-neutral">Đang kiểm tra...</span>
+        </div>
+        <div id="apiStatusRow" class="screen-row api-status-row hidden">
+          <span class="label">Nguồn dữ liệu API</span>
+          <span id="apiStatusBadge" class="badge badge-neutral">Đang chờ...</span>
+        </div>
+        <p id="screenHint" class="hint hidden"></p>
+      </section>
+
+      <!-- Settings Form -->
+      <section id="settingsSection" class="card settings-card hidden">
+        <h2 class="section-title">Cấu hình kết nối Backend</h2>
+        <form id="configForm" class="config-form">
+          <label class="field">
+            <span>API Base URL</span>
+            <input
+              id="apiBaseUrlInput"
+              type="url"
+              placeholder="http://localhost:4000"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>Extension API Token (Bearer)</span>
+            <div class="token-row">
+              <input
+                id="apiTokenInput"
+                type="password"
+                placeholder="Dán EXT_API_TOKEN từ Web App..."
+                autocomplete="off"
+                required
+              />
+              <button id="toggleTokenVisibilityBtn" type="button" class="btn-secondary btn-sm">
+                Hiện
+              </button>
+            </div>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn-secondary">Lưu cấu hình</button>
+            <span id="configStatus" class="config-status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Primary Sync Action -->
+      <section class="sync-action-section">
+        <button id="syncBtn" class="btn-primary" type="button" disabled>
+          <span id="syncSpinner" class="spinner hidden"></span>
+          <span id="syncBtnText">Sync Trang Hiện Tại</span>
+        </button>
+        <p id="progressText" class="progress-text hidden"></p>
+      </section>
+
+      <!-- Fatal Error Banner -->
+      <section id="errorBanner" class="alert alert-error hidden"></section>
+
+      <!-- Sync Result Summary & Error Table -->
+      <section id="resultSection" class="card result-card hidden">
+        <div class="result-header">
+          <h2 class="section-title">Kết quả đồng bộ</h2>
+          <span id="resultMeta" class="result-meta"></span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Tổng</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-box kpi-success">
+            <span class="kpi-label">Thành công</span>
+            <strong id="kpiSuccess" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-box kpi-failed">
+            <span class="kpi-label">Thất bại</span>
+            <strong id="kpiFailed" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Mới / Cập nhật</span>
+            <strong id="kpiUpsert" class="kpi-value">0 / 0</strong>
+          </div>
+        </div>
+
+        <!-- Actionable SKU Guidance Callouts -->
+        <div id="skuGuidanceBox" class="alert alert-warning hidden"></div>
+
+        <!-- Detailed Error List -->
+        <div id="errorsContainer" class="errors-container hidden">
+          <h3 class="sub-title">Chi tiết lỗi (<span id="errorCount">0</span>)</h3>
+          <div class="error-table-wrap">
+            <table class="error-table">
+              <thead>
+                <tr>
+                  <th>Mã tham chiếu</th>
+                  <th>Mã lỗi</th>
+                  <th>Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody id="errorTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Parser Warnings (e.g., skipped unpaid/cancelled orders, partial SKUs) -->
+        <details id="warningsDetails" class="warnings-details hidden">
+          <summary>Cảnh báo dữ liệu (<span id="warningCount">0</span>)</summary>
+          <ul id="warningsList" class="warnings-list"></ul>
+        </details>
+      </section>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

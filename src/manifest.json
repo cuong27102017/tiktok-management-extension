@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "TikTok Shop Sync - Inox Jewelry",
+  "short_name": "TTShop Sync",
+  "version": "1.0.0",
+  "description": "Đồng bộ Sản phẩm, Khuyến mãi & Đơn hàng từ TikTok Seller Center về hệ thống quản lý doanh thu/lợi nhuận.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "TikTok Shop Sync",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://seller-vn.tiktok.com/*",
+        "https://seller.tiktok.com/*",
+        "https://seller-sea.tiktok.com/*"
+      ],
+      "js": [
+        "content/network_interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://seller-vn.tiktok.com/*",
+        "https://seller.tiktok.com/*",
+        "https://seller-sea.tiktok.com/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://*/*"
+  ]
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quản lý sản phẩm - TikTok Shop Seller Center</title>
+  </head>
+  <body>
+    <main>
+      <div data-e2e="product-list-table" class="tts-product-list">
+        <!-- Product 1: Active, 2 SKUs with platform_sku_id -->
+        <div data-e2e="product-row" data-product-id="1729384756000001" class="tts-product-row">
+          <div class="product-header">
+            <span data-e2e="product-name">Dây chuyền inox trơn không gỉ</span>
+            <span data-e2e="product-id">ID: 1729384756000001</span>
+            <span data-e2e="product-status">Đang hoạt động</span>
+          </div>
+          <div class="sku-list">
+            <div data-e2e="sku-row" data-sku-id="1729384756102938">
+              <span data-e2e="seller-sku">Seller SKU: DC-INOX-45-1LI</span>
+              <span data-e2e="variant-name">45cm - 1li</span>
+              <span data-e2e="listed-price">120.000₫</span>
+            </div>
+            <div data-e2e="sku-row" data-sku-id="1729384756102939">
+              <span data-e2e="seller-sku">DC-INOX-50-2LI</span>
+              <span data-e2e="variant-name">50cm - 2li</span>
+              <span data-e2e="listed-price">₫145,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 2: Active, SKU WITHOUT platform_sku_id (relies on seller_sku) -->
+        <div data-e2e="product-row" data-product-id="1729384756000002" class="tts-product-row">
+          <div class="product-header">
+            <span data-e2e="product-name">Lắc chân inox bi tròn Titan</span>
+            <span data-e2e="product-status">Active</span>
+          </div>
+          <div class="sku-list">
+            <div data-e2e="sku-row">
+              <span data-e2e="seller-sku">LC-INOX-01</span>
+              <span data-e2e="variant-name">Màu: Bạc, Chiều dài: 22cm</span>
+              <span data-e2e="listed-price">95.000 VNĐ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product 3: Inactive / Deactivated single-SKU product -->
+        <div data-e2e="product-row" class="tts-product-row">
+          <div class="product-header">
+            <span data-e2e="product-name">Nhẫn inox bản trơn 4mm</span>
+            <span data-e2e="product-id">Product ID: 1729384756000003</span>
+            <span data-e2e="product-status">Ngừng bán</span>
+          </div>
+          <div class="sku-list">
+            <div data-e2e="sku-row" data-sku-id="1729384756102950">
+              <span data-e2e="seller-sku">NH-INOX-4MM-S7</span>
+              <span data-e2e="variant-name">Size 7 - 4mm - Vàng</span>
+              <span data-e2e="listed-price">65.000₫</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

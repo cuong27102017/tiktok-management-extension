@@ -1,0 +1,19 @@
+{
+  "name": "tiktok-shop-sync-extension",
+  "version": "1.0.0",
+  "description": "Chrome Extension (Manifest V3) for syncing TikTok Shop Seller Center Products, Promotions, and Orders to the Financial Management Backend",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npm run build && node scripts/package-zip.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "vitest": "^3.0.0"
+  }
+}

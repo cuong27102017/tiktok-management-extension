@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quản lý đơn hàng - TikTok Shop Seller Center</title>
+  </head>
+  <body>
+    <main>
+      <div data-e2e="order-list-table" class="tts-order-list">
+        <!-- Order 1: COMPLETED livestream order -->
+        <article data-e2e="order-card" data-order-id="577123456789012345" class="tts-order-card">
+          <header>
+            <span data-e2e="order-id">Mã đơn: 577123456789012345</span>
+            <span data-e2e="order-status">Hoàn thành</span>
+            <span data-e2e="ordered-at">28/11/2026 14:20:00</span>
+            <span data-e2e="completed-at">29/11/2026 10:05:00</span>
+          </header>
+          <div class="order-items">
+            <div data-e2e="order-item-row" data-sku-id="1729384756102938">
+              <span data-e2e="seller-sku">DC-INOX-45-1LI</span>
+              <span data-e2e="order-item-name">Dây chuyền inox trơn 45cm 1li</span>
+              <span data-e2e="order-item-qty">x1</span>
+              <span data-e2e="order-item-price">89.000₫</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Order 2: SHIPPING combo order (2 SKUs, 1 without platform_sku_id, late night 23:30 UTC+7) -->
+        <article data-e2e="order-card" data-order-id="577123456789012346" class="tts-order-card">
+          <header>
+            <span data-e2e="order-status">Đang vận chuyển</span>
+            <span data-e2e="ordered-at">01/12/2026 23:30:00</span>
+          </header>
+          <div class="order-items">
+            <div data-e2e="order-item-row" data-sku-id="1729384756102939">
+              <span data-e2e="seller-sku">DC-INOX-50-2LI</span>
+              <span data-e2e="order-item-name">Dây chuyền inox trơn 50cm 2li</span>
+              <span data-e2e="order-item-qty">x2</span>
+              <span data-e2e="order-item-price">135.000₫</span>
+            </div>
+            <div data-e2e="order-item-row">
+              <span data-e2e="seller-sku">Seller SKU: LC-INOX-01</span>
+              <span data-e2e="order-item-name">Lắc chân inox bi tròn Titan - Bạc 22cm</span>
+              <span data-e2e="order-item-qty">SL: 1</span>
+              <span data-e2e="order-item-price">75.000₫</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Order 3: RETURNED order with refunded_at and return_reason -->
+        <article data-e2e="order-card" data-order-id="577123456789012347" class="tts-order-card">
+          <header>
+            <span data-e2e="order-status">Đã hoàn tiền / Trả hàng</span>
+            <span data-e2e="ordered-at">25/11/2026 09:15:00</span>
+            <span data-e2e="completed-at">27/11/2026 16:00:00</span>
+            <span data-e2e="refunded-at">30/11/2026 11:45:00</span>
+            <span data-e2e="return-reason">Khách đổi ý - Không vừa kích thước</span>
+          </header>
+          <div class="order-items">
+            <div data-e2e="order-item-row" data-sku-id="1729384756102950">
+              <span data-e2e="seller-sku">NH-INOX-4MM-S7</span>
+              <span data-e2e="order-item-name">Nhẫn inox bản trơn 4mm Size 7</span>
+              <span data-e2e="order-item-qty">x1</span>
+              <span data-e2e="order-item-price">65.000₫</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Order 4: Unpaid / Cancelled before shipping (should be skipped by parser since not SHIPPING/COMPLETED/RETURNED) -->
+        <article data-e2e="order-card" data-order-id="577123456789012348" class="tts-order-card">
+          <header>
+            <span data-e2e="order-status">Chờ thanh toán</span>
+            <span data-e2e="ordered-at">01/12/2026 23:45:00</span>
+          </header>
+          <div class="order-items">
+            <div data-e2e="order-item-row" data-sku-id="1729384756102938">
+              <span data-e2e="seller-sku">DC-INOX-45-1LI</span>
+              <span data-e2e="order-item-name">Dây chuyền inox trơn 45cm 1li</span>
+              <span data-e2e="order-item-qty">x1</span>
+              <span data-e2e="order-item-price">120.000₫</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
