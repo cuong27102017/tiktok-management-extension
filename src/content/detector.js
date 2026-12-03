@@ -20,7 +20,7 @@ const URL_PATTERNS = [
   },
   {
     type: PAGE_TYPES.ORDERS,
-    patterns: [/\/order(?:\/|$|\?)/i, /\/orders(?:\/|$|\?)/i, /\/fulfillment/i],
+    patterns: [/\/orders?(?:\/?(?:$|\?))/i, /\/order\/manage/i, /\/fulfillment(?:\/?(?:$|\?))/i],
   },
 ];
 

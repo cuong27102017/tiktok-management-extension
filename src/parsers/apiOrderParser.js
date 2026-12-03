@@ -1,4 +1,4 @@
-import { normalizeIsoUtc7, parseVndPrice } from '../shared/normalizers.js';
+import { normalizeIsoUtc7 } from '../shared/normalizers.js';
 
 /**
  * Convert Unix timestamp (seconds or milliseconds, string or number) into ISO 8601 `+07:00`.
@@ -57,6 +57,10 @@ function resolveOrderStatus(order) {
 /**
  * Parse TikTok Seller Center `/api/fulfillment/order/list` JSON response
  * into Product-level order payload items for `POST /api/v1/sync/orders` (`orders[]`).
+ *
+ * Syncs order ID, status, timestamps, and product items (`platform_product_id`, `quantity`)
+ * so Backend can resolve COGS (giá vốn) from Product Management.
+ * Revenue, fees, and profit are synced separately from the Order Detail settlement screen.
  */
 export function parseOrdersApi(apiResponse) {
   const rawOrders = apiResponse?.data?.main_orders;
@@ -107,20 +111,12 @@ export function parseOrdersApi(apiResponse) {
       const productName = typeof line?.product_name === 'string' ? line.product_name.trim() : '';
       const quantity = Math.max(1, Number(line?.quantity) || 1);
 
-      const unitPriceVal =
-        line?.sku_unit_price?.price_val ??
-        line?.sku_unit_price?.format_price ??
-        line?.sku_total_price?.price_val ??
-        0;
-      const actualUnitPrice = parseVndPrice(String(unitPriceVal));
-
       if (!platformProductId) continue;
 
       items.push({
         platform_product_id: platformProductId,
         product_name: productName,
         quantity,
-        actual_unit_price: actualUnitPrice,
       });
     }
 

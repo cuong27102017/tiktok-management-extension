@@ -33,6 +33,13 @@ describe('detector.js', () => {
       supported: true,
       source: 'url',
     });
+
+    expect(
+      detectPage('https://seller-vn.tiktok.com/order/detail?order_no=587543872511903696', null),
+    ).toMatchObject({
+      pageType: PAGE_TYPES.UNKNOWN,
+      supported: false,
+    });
   });
 
   it('returns UNKNOWN for non-TikTok URLs without DOM markers', () => {

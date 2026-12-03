@@ -1,14 +1,17 @@
 /**
- * MAIN-world passive network interceptor for TikTok Seller Center.
+ * MAIN-world passive network interceptor & authenticated fetch bridge for TikTok Seller Center.
  *
  * Runs at `document_start` in Chrome's MAIN world (`manifest.json` -> `"world": "MAIN"`).
- * Passively observes Fetch and XMLHttpRequest JSON responses for Products and Orders list APIs,
- * forwarding parsed payloads to the ISOLATED-world content script via `window.postMessage`.
- *
- * Never modifies request parameters, headers, or responses returned to the host page.
+ * 1. Passively observes Fetch and XMLHttpRequest JSON responses for Products, Orders, and Order Detail APIs,
+ *    forwarding parsed payloads to the ISOLATED-world content script via `window.postMessage`.
+ * 2. Provides a same-origin fetch bridge (`TTS_SYNC_FETCH_REQUEST` -> `TTS_SYNC_FETCH_RESPONSE`)
+ *    so the content script can fetch per-order settlement details using TikTok's own MAIN-world
+ *    `window.fetch` (which carries session cookies and TikTok's request-signing SDK).
  */
 
 export const INTERCEPTOR_MESSAGE_SOURCE = 'TTS_SYNC_INTERCEPTOR';
+export const FETCH_REQUEST_SOURCE = 'TTS_SYNC_FETCH_REQUEST';
+export const FETCH_RESPONSE_SOURCE = 'TTS_SYNC_FETCH_RESPONSE';
 
 export const API_ENDPOINT_PATTERNS = [
   { kind: 'PRODUCTS', pattern: '/api/v1/product/local/products/list' },
@@ -56,15 +59,19 @@ export function installNetworkInterceptor(targetWindow = typeof window !== 'unde
   }
   targetWindow.__TTS_SYNC_INTERCEPTOR_INSTALLED__ = true;
 
+  // Track internal bridge URLs so our own settlement fetches don't overwrite passive ORDER_DETAIL cache
+  const internalFetchUrls = new Set();
+
   // 1. Passive Fetch wrapper
   if (typeof targetWindow.fetch === 'function') {
     const originalFetch = targetWindow.fetch;
     targetWindow.fetch = function interceptedFetch(...args) {
       const url = extractFetchUrl(args[0]);
       const kind = matchEndpointKind(url);
+      const isInternal = internalFetchUrls.has(url);
       const promise = originalFetch.apply(this, args);
 
-      if (kind && promise && typeof promise.then === 'function') {
+      if (kind && !isInternal && promise && typeof promise.then === 'function') {
         promise
           .then((response) => {
             if (!response || !response.ok) return;
@@ -96,7 +103,7 @@ export function installNetworkInterceptor(targetWindow = typeof window !== 'unde
       const url = this.__ttsSyncUrl || '';
       const kind = matchEndpointKind(url);
 
-      if (kind) {
+      if (kind && !internalFetchUrls.has(url)) {
         this.addEventListener('load', function onLoad() {
           try {
             if (this.status < 200 || this.status >= 300) return;
@@ -120,6 +127,83 @@ export function installNetworkInterceptor(targetWindow = typeof window !== 'unde
       return originalSend.apply(this, args);
     };
   }
+
+  // 3. MAIN-world Fetch Bridge (invokes current targetWindow.fetch so TikTok's signing SDK & cookies apply)
+  targetWindow.addEventListener('message', (event) => {
+    if (event.source !== targetWindow) return;
+    const msg = event.data;
+    if (!msg || msg.source !== FETCH_REQUEST_SOURCE || !msg.requestId || !msg.url) return;
+
+    const { requestId, url } = msg;
+
+    // Security guard: only allow same-origin TikTok Seller Center API calls
+    let resolvedUrl;
+    try {
+      const parsed = new URL(url, targetWindow.location.origin);
+      if (parsed.origin !== targetWindow.location.origin) {
+        targetWindow.postMessage(
+          {
+            source: FETCH_RESPONSE_SOURCE,
+            requestId,
+            ok: false,
+            status: 0,
+            data: null,
+            error: 'Cross-origin fetch blocked by bridge',
+          },
+          targetWindow.location.origin,
+        );
+        return;
+      }
+      resolvedUrl = parsed.href;
+    } catch {
+      return;
+    }
+
+    internalFetchUrls.add(resolvedUrl);
+    targetWindow
+      .fetch(resolvedUrl, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+        },
+      })
+      .then(async (res) => {
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
+        targetWindow.postMessage(
+          {
+            source: FETCH_RESPONSE_SOURCE,
+            requestId,
+            ok: res.ok,
+            status: res.status,
+            data,
+            error: res.ok ? null : `HTTP ${res.status}`,
+          },
+          targetWindow.location.origin,
+        );
+      })
+      .catch((err) => {
+        targetWindow.postMessage(
+          {
+            source: FETCH_RESPONSE_SOURCE,
+            requestId,
+            ok: false,
+            status: 0,
+            data: null,
+            error: err instanceof Error ? err.message : 'Network error',
+          },
+          targetWindow.location.origin,
+        );
+      })
+      .finally(() => {
+        internalFetchUrls.delete(resolvedUrl);
+      });
+  });
 }
 
 installNetworkInterceptor();

@@ -92,7 +92,7 @@ function renderDetectedPage(detected) {
 
   if (!detected.supported) {
     els.screenHint.textContent =
-      'Hãy mở một trong 3 màn hình trên TikTok Seller Center: Sản phẩm, Khuyến mãi hoặc Đơn hàng.';
+      'Hãy mở một trong 3 màn hình hỗ trợ trên TikTok Seller Center: Sản phẩm, Khuyến mãi hoặc Đơn hàng.';
     els.screenHint.classList.remove('hidden');
   } else if (detected.needsReload) {
     els.screenHint.textContent =
@@ -130,7 +130,12 @@ function renderSyncResult(result) {
   // Actionable guidance for missing product/SKU or category
   const errorCodes = new Set(errors.map((e) => e.error_code).filter(Boolean));
   const hints = [];
-  for (const code of ['PRODUCT_NOT_FOUND', 'PRODUCT_MISSING_CATEGORY', 'SKU_NOT_FOUND', 'SKU_MISSING_CATEGORY']) {
+  for (const code of [
+    'PRODUCT_NOT_FOUND',
+    'PRODUCT_MISSING_CATEGORY',
+    'SKU_NOT_FOUND',
+    'SKU_MISSING_CATEGORY',
+  ]) {
     if (errorCodes.has(code) && ERROR_CODE_HINTS[code]) {
       hints.push(ERROR_CODE_HINTS[code]);
     }
@@ -271,6 +276,10 @@ els.syncBtn.addEventListener('click', async () => {
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === MESSAGE_TYPES.SYNC_PROGRESS && message.progress) {
+    if (message.progress.message) {
+      setLoading(true, message.progress.message);
+      return;
+    }
     const { batchIndex, totalBatches, sentSoFar, totalItems } = message.progress;
     setLoading(
       true,
